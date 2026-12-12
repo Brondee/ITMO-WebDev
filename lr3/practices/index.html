@@ -1,0 +1,1060 @@
+
+<!doctype html>
+<html lang="ru" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../api/">
+      
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.23">
+    
+    
+      
+        <title>Практические работы - Веб-программирование. Колпаков Артем. К3339</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.84d31ad4.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#31-32" class="md-skip">
+          Перейти к содержанию
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
+    <a href="../.." title="Веб-программирование. Колпаков Артем. К3339" class="md-header__button md-logo" aria-label="Веб-программирование. Колпаков Артем. К3339" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Веб-программирование. Колпаков Артем. К3339
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Практические работы
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Поиск" placeholder="Поиск" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Поиск">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Очистить" aria-label="Очистить" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Инициализация поиска
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Навигация" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Веб-программирование. Колпаков Артем. К3339" class="md-nav__button md-logo" aria-label="Веб-программирование. Колпаков Артем. К3339" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Веб-программирование. Колпаков Артем. К3339
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Главная
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ЛР1
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            ЛР1
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lr1/report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Отчёт
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ЛР2
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            ЛР2
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lr2/report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Отчёт
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ЛР3
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            ЛР3
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Отчёт
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Практические работы
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Практические работы
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#31-django-orm" class="md-nav__link">
+    <span class="md-ellipsis">
+      Практика 3.1. Запросы Django ORM
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Практика 3.1. Запросы Django ORM">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание 1. Создание объектов
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание 2. Фильтрация
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание 3. Агрегация, аннотация и сортировка
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#32-django-rest-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      Практика 3.2. Django REST Framework
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Практика 3.2. Django REST Framework">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#endpoint-" class="md-nav__link">
+    <span class="md-ellipsis">
+      Все endpoint-ы практики
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Добавление и просмотр скилов
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Подготовка воина и его скила
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Воины и профессии
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Воины и скилы
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Полная информация о воине
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Изменение и удаление воина
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#31-django-orm" class="md-nav__link">
+    <span class="md-ellipsis">
+      Практика 3.1. Запросы Django ORM
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Практика 3.1. Запросы Django ORM">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание 1. Создание объектов
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание 2. Фильтрация
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание 3. Агрегация, аннотация и сортировка
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#32-django-rest-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      Практика 3.2. Django REST Framework
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Практика 3.2. Django REST Framework">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#endpoint-" class="md-nav__link">
+    <span class="md-ellipsis">
+      Все endpoint-ы практики
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Добавление и просмотр скилов
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Подготовка воина и его скила
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Воины и профессии
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Воины и скилы
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Полная информация о воине
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      Задание. Изменение и удаление воина
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="31-32">Практические работы 3.1 и 3.2</h1>
+<p>Обе практики находятся в проекте <code>students/K3339/Kolpakov_Artem/laboratory_work_3</code>. У них отдельные приложения и таблицы. Модели альпинистского клуба от моделей практик не зависят.</p>
+<h2 id="31-django-orm">Практика 3.1. Запросы Django ORM</h2>
+<p>Код: <code>practical_work_3_1/models.py</code> и <code>practical_work_3_1/management/commands/practice_3_1.py</code>.</p>
+<p>Приложение содержит модели автовладельца, удостоверения, автомобиля и владения из предметной области практики 2.1. Удостоверение связано с владельцем отношением 1:1, владельцы и автомобили — отношением N:M через таблицу владения с датами.</p>
+<p>После настройки PostgreSQL и применения миграций:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>manage.py<span class="w"> </span>practice_3_1
+</code></pre></div>
+<p>Команда выполняет все три практических задания и выводит результаты в терминал. Повторный запуск не создаёт дубликаты. Полный вывод выполненного запуска находится в <code>practical_work_3_1/result.txt</code>.</p>
+<h3 id="1">Задание 1. Создание объектов</h3>
+<p>Созданы семь владельцев, шесть машин и семь водительских удостоверений. Каждый владелец связан с одной, двумя или тремя машинами через <code>Ownership</code>; всего 13 записей владения.</p>
+<p>В команде применяются <code>get_or_create</code>, чтобы данные можно было добавлять повторно. Принцип создания отдельной связи соответствует примеру из практики:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Ownership</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get_or_create</span><span class="p">(</span>
+    <span class="n">owner</span><span class="o">=</span><span class="n">owner</span><span class="p">,</span>
+    <span class="n">car</span><span class="o">=</span><span class="n">car</span><span class="p">,</span>
+    <span class="n">start_date</span><span class="o">=</span><span class="n">date</span><span class="p">(</span><span class="mi">2010</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Владелец</th>
+<th style="text-align: right;">Число автомобилей</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Олег Иванов</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>Анна Петрова</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Иван Сидоров</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Мария Орлова</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>Павел Соколов</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Елена Волкова</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Дмитрий Смирнов</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>В наборе есть Toyota Camry, Toyota Corolla, Lada Vesta, Kia Rio, Skoda Octavia и Renault Logan. Красными являются Camry и Vesta.</p>
+<h3 id="2">Задание 2. Фильтрация</h3>
+<p>Все машины марки Toyota:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Car</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">brand</span><span class="o">=</span><span class="s2">"Toyota"</span><span class="p">)</span>
+</code></pre></div>
+<p>Результат: Camry и Corolla.</p>
+<p>Водители по имени Олег:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Owner</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">first_name</span><span class="o">=</span><span class="s2">"Олег"</span><span class="p">)</span>
+</code></pre></div>
+<p>Результат: Олег Иванов.</p>
+<p>Удостоверение произвольно выбранного владельца по ID:</p>
+<div class="highlight"><pre><span></span><code><span class="n">owner_id</span> <span class="o">=</span> <span class="n">owners</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">id</span>
+<span class="n">license_object</span> <span class="o">=</span> <span class="n">DrivingLicense</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">owner_id</span><span class="o">=</span><span class="n">owner_id</span><span class="p">)</span>
+</code></pre></div>
+<p>Возвращается объект <code>DrivingLicense</code>, а не словарь. Для Олега Иванова это удостоверение <code>7800000000</code>.</p>
+<p>Владельцы красных машин:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Owner</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">cars__color</span><span class="o">=</span><span class="s2">"красный"</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
+</code></pre></div>
+<p>Результат: Олег Иванов, Анна Петрова, Иван Сидоров, Елена Волкова и Дмитрий Смирнов. <code>distinct()</code> убирает повторение человека, если красных машин у него несколько.</p>
+<p>Владельцы с началом владения в 2010 году:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Owner</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">ownerships__start_date__year</span><span class="o">=</span><span class="mi">2010</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
+</code></pre></div>
+<p>Результат: Олег Иванов.</p>
+<h3 id="3">Задание 3. Агрегация, аннотация и сортировка</h3>
+<p>Дата выдачи самого старого удостоверения:</p>
+<div class="highlight"><pre><span></span><code><span class="n">DrivingLicense</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">Min</span><span class="p">(</span><span class="s2">"issued_at"</span><span class="p">))</span>
+</code></pre></div>
+<p>Результат: <code>2005-06-01</code>.</p>
+<p>Самая поздняя дата начала владения машиной модели Camry:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Ownership</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">car__model</span><span class="o">=</span><span class="s2">"Camry"</span><span class="p">)</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">Max</span><span class="p">(</span><span class="s2">"start_date"</span><span class="p">))</span>
+</code></pre></div>
+<p>Результат: <code>2016-07-01</code>. Под датой владения здесь понимается дата его начала.</p>
+<p>Число машин у каждого водителя:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Owner</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="n">cars_count</span><span class="o">=</span><span class="n">Count</span><span class="p">(</span><span class="s2">"cars"</span><span class="p">,</span> <span class="n">distinct</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</code></pre></div>
+<p>Результат приведён в таблице задания 1.</p>
+<p>Число машин каждой марки:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Car</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">values</span><span class="p">(</span><span class="s2">"brand"</span><span class="p">)</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="n">cars_count</span><span class="o">=</span><span class="n">Count</span><span class="p">(</span><span class="s2">"id"</span><span class="p">))</span><span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="s2">"brand"</span><span class="p">)</span>
+</code></pre></div>
+<p>Результат: Toyota — 2; Kia, Lada, Renault и Skoda — по 1.</p>
+<p>Владельцы по дате выдачи удостоверения:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Owner</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="s2">"license__issued_at"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
+</code></pre></div>
+<p>Результат: Олег Иванов (2005), Анна Петрова (2006), Иван Сидоров (2007), Мария Орлова (2008), Павел Соколов (2009), Елена Волкова (2010), Дмитрий Смирнов (2011).</p>
+<h2 id="32-django-rest-framework">Практика 3.2. Django REST Framework</h2>
+<p>Код расположен в <code>practical_work_3_2</code>. Модель из примера сохранена: <code>Warrior</code>, <code>Profession</code>, <code>Skill</code>, <code>SkillOfWarrior</code>. Профессия необязательна, а связь со скилом содержит уровень освоения.</p>
+<p>Все запросы требуют авторизации. Для этой учебной части право записи есть у любого авторизованного пользователя. Получение токена описано в <a href="../api/">документации API</a>.</p>
+<h3 id="endpoint-">Все endpoint-ы практики</h3>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Путь</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET / POST</td>
+<td><code>/practice/warriors/skills/</code></td>
+<td>Список и создание скилов через <code>APIView</code></td>
+</tr>
+<tr>
+<td>GET / POST</td>
+<td><code>/practice/warriors/professions/</code></td>
+<td>Список и создание профессий</td>
+</tr>
+<tr>
+<td>GET / POST</td>
+<td><code>/practice/warriors/</code></td>
+<td>Список и создание воинов</td>
+</tr>
+<tr>
+<td>GET / POST</td>
+<td><code>/practice/warriors/skill-links/</code></td>
+<td>Просмотр и назначение скилов с уровнем</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/practice/warriors/with-professions/</code></td>
+<td>Полная информация о воинах и профессиях одним запросом</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/practice/warriors/with-skills/</code></td>
+<td>Полная информация о воинах и скилах одним запросом</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/practice/warriors/&lt;id&gt;/</code></td>
+<td>Воин, его профессия и скилы</td>
+</tr>
+<tr>
+<td>PUT / PATCH</td>
+<td><code>/practice/warriors/&lt;id&gt;/</code></td>
+<td>Изменение воина</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/practice/warriors/&lt;id&gt;/</code></td>
+<td>Удаление воина</td>
+</tr>
+</tbody>
+</table>
+<p>GET возвращает HTTP 200, POST — HTTP 201, успешные PUT/PATCH — HTTP 200, DELETE — HTTP 204. Ошибочные данные дают HTTP 400, отсутствие записи — HTTP 404, отсутствие токена — HTTP 401. Списки generic-представлений имеют обычную пагинацию DRF по 20 записей; список скилов через <code>APIView</code> возвращает массив без пагинации.</p>
+<h3 id="_1">Задание. Добавление и просмотр скилов</h3>
+<p>POST <code>/practice/warriors/skills/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"title"</span><span class="p">:</span><span class="s2">"Python"</span><span class="p">}</span>
+</code></pre></div>
+<p>HTTP 201:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"title"</span><span class="p">:</span><span class="s2">"Python"</span><span class="p">}</span>
+</code></pre></div>
+<p>GET <code>/practice/warriors/skills/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">[{</span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"title"</span><span class="p">:</span><span class="s2">"Python"</span><span class="p">}]</span>
+</code></pre></div>
+<p>В <code>SkillAPIView</code> явно написаны методы <code>get</code> и <code>post</code>. Метод <code>post</code> создаёт <code>SkillSerializer</code>, вызывает <code>is_valid(raise_exception=True)</code>, затем <code>save()</code> и возвращает сериализованные данные.</p>
+<h3 id="_2">Подготовка воина и его скила</h3>
+<p>Создание профессии — POST <code>/practice/warriors/professions/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"title"</span><span class="p">:</span><span class="s2">"Разработчик"</span><span class="p">,</span><span class="nt">"description"</span><span class="p">:</span><span class="s2">"Пишет программы"</span><span class="p">}</span>
+</code></pre></div>
+<p>Поля <code>title</code> и <code>description</code> обязательны. Ответ содержит эти поля и новый <code>id</code>.</p>
+<p>Создание воина — POST <code>/practice/warriors/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"race"</span><span class="p">:</span><span class="s2">"d"</span><span class="p">,</span><span class="nt">"name"</span><span class="p">:</span><span class="s2">"Иван"</span><span class="p">,</span><span class="nt">"level"</span><span class="p">:</span><span class="mi">10</span><span class="p">,</span><span class="nt">"profession"</span><span class="p">:</span><span class="mi">1</span><span class="p">}</span>
+</code></pre></div>
+<p><code>race</code> и <code>name</code> обязательны. Значения <code>race</code>: <code>s</code> — student, <code>d</code> — developer, <code>t</code> — teamlead. <code>level</code> — неотрицательное целое число, по умолчанию 0. <code>profession</code> — ID или <code>null</code>, поле необязательно. Ответ содержит <code>id</code> и перечисленные поля.</p>
+<p>Назначение скила — POST <code>/practice/warriors/skill-links/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"warrior"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"skill"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"level"</span><span class="p">:</span><span class="mi">5</span><span class="p">}</span>
+</code></pre></div>
+<p><code>warrior</code> и <code>skill</code> обязательны; уровень по умолчанию 0 и не может быть отрицательным. Ответ дополнительно содержит <code>id</code> связи и <code>skill_info</code> с <code>id</code> и названием скила. Одинаковая пара «воин — скил» не может быть добавлена повторно.</p>
+<p>ID в примерах условные: в следующих запросах нужно использовать значения из ответов POST.</p>
+<h3 id="_3">Задание. Воины и профессии</h3>
+<p>GET <code>/practice/warriors/with-professions/</code> возвращает в <code>results</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"race"</span><span class="p">:</span><span class="s2">"d"</span><span class="p">,</span><span class="nt">"name"</span><span class="p">:</span><span class="s2">"Иван"</span><span class="p">,</span><span class="nt">"level"</span><span class="p">:</span><span class="mi">10</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"profession"</span><span class="p">:{</span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"title"</span><span class="p">:</span><span class="s2">"Разработчик"</span><span class="p">,</span><span class="nt">"description"</span><span class="p">:</span><span class="s2">"Пишет программы"</span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<p>Используется вложенный <code>ProfessionSerializer</code>. Если профессии нет, поле равно <code>null</code>.</p>
+<h3 id="_4">Задание. Воины и скилы</h3>
+<p>GET <code>/practice/warriors/with-skills/</code> возвращает в <code>results</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"race"</span><span class="p">:</span><span class="s2">"d"</span><span class="p">,</span><span class="nt">"name"</span><span class="p">:</span><span class="s2">"Иван"</span><span class="p">,</span><span class="nt">"level"</span><span class="p">:</span><span class="mi">10</span><span class="p">,</span><span class="nt">"profession"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"skills"</span><span class="p">:[</span>
+<span class="w">      </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"warrior"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"skill"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"skill_info"</span><span class="p">:{</span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"title"</span><span class="p">:</span><span class="s2">"Python"</span><span class="p">},</span><span class="nt">"level"</span><span class="p">:</span><span class="mi">5</span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<p>Вложенный сериализатор показывает и сам скил, и уровень его освоения из промежуточной таблицы.</p>
+<h3 id="_5">Задание. Полная информация о воине</h3>
+<p>GET <code>/practice/warriors/1/</code> возвращает один объект с теми же полями, что и предыдущий пример, а также <code>profession_info</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"title"</span><span class="p">:</span><span class="s2">"Разработчик"</span><span class="p">,</span><span class="nt">"description"</span><span class="p">:</span><span class="s2">"Пишет программы"</span><span class="p">}</span>
+</code></pre></div>
+<p><code>profession</code> остаётся ID для редактирования, <code>profession_info</code> доступно только для чтения. <code>skills</code> также доступно только для чтения: назначение выполняется через <code>skill-links</code>.</p>
+<h3 id="_6">Задание. Изменение и удаление воина</h3>
+<p>PATCH <code>/practice/warriors/1/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"level"</span><span class="p">:</span><span class="mi">15</span><span class="p">,</span><span class="nt">"name"</span><span class="p">:</span><span class="s2">"Иван Сидоров"</span><span class="p">}</span>
+</code></pre></div>
+<p>Можно изменять <code>race</code>, <code>name</code>, <code>level</code>, <code>profession</code>. PUT требует обязательные поля <code>race</code> и <code>name</code>; PATCH меняет только переданные поля. Ответ содержит обновлённого воина с вложенной информацией.</p>
+<p>DELETE <code>/practice/warriors/1/</code> удаляет воина и его связи со скилами. Профессия и сами скилы сохраняются. Ответ — HTTP 204 без тела.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u0431\u0443\u0444\u0435\u0440", "clipboard.copy": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0432 \u0431\u0443\u0444\u0435\u0440", "search.result.more.one": "\u0415\u0449\u0451 1 \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.more.other": "\u0415\u0449\u0451 # \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.none": "\u0421\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e", "search.result.one": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e 1 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435", "search.result.other": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439: #", "search.result.placeholder": "\u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u043f\u0435\u0447\u0430\u0442\u0430\u0442\u044c \u0434\u043b\u044f \u043f\u043e\u0438\u0441\u043a\u0430", "search.result.term.missing": "\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442", "select.version": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0432\u0435\u0440\u0441\u0438\u044e"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      
+    
+  </body>
+</html>
