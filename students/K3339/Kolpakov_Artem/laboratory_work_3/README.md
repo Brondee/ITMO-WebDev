@@ -2,6 +2,8 @@
 
 Вариант 15 — «Альпинистский клуб». Серверная часть на Django 3.2, Django REST Framework, Djoser и PostgreSQL. В этом же проекте находятся практические работы 3.1 и 3.2.
 
+Клиент Vue.js из ЛР4 находится в соседнем каталоге [laboratory_work_4](../laboratory_work_4/README.md). Для него добавлены CORS, `is_staff` в `/auth/users/me/`, поле `participant_ids` при планировании и атомарный `POST /api/ascents/<id>/complete/` для итогов. Основной профиль PostgreSQL сохранён. Локальные профили `config.demo_settings` и `config.test_settings` позволяют демонстрировать и тестировать приложение на отдельной SQLite.
+
 ## Запуск
 
 Команды выполняются из `students/K3339/Kolpakov_Artem/laboratory_work_3`.
@@ -30,12 +32,16 @@ python manage.py runserver
 
 Адреса после запуска:
 
+- `http://127.0.0.1:8000/api/docs/` — Swagger UI: все ручки и выполнение запросов;
+- `http://127.0.0.1:8000/api/schema/` — схема OpenAPI;
 - `http://127.0.0.1:8000/admin/` — Django Admin;
 - `http://127.0.0.1:8000/api/ascents/` — список восхождений и форма DRF;
 - `http://127.0.0.1:8000/api-auth/login/` — вход в браузерный интерфейс DRF;
 - `http://127.0.0.1:8000/practice/warriors/` — API практической работы 3.2.
 
 В интерфейсе DRF можно войти через кнопку **Log in**. При запросах из curl используется заголовок `Authorization: Token <токен>`. Регистрация создаёт обычного пользователя: он читает данные. Сотрудник с `is_staff=True` изменяет данные клуба. Суперпользователь, созданный через `createsuperuser`, уже имеет эти права.
+
+В Swagger раскройте раздел `auth`, выберите `POST /auth/token/login/`, нажмите **Try it out**, введите свой логин и пароль и нажмите **Execute**. Скопируйте `auth_token` из ответа, нажмите **Authorize** вверху страницы и введите `Token <скопированный токен>`. После этого можно выполнять запросы остальных разделов. Для записи используйте своего суперпользователя или сотрудника. Для отчёта задайте `date_from=2026-07-01` и `date_to=2026-07-31`. Файлы Swagger установлены локально, доступ к CDN не требуется.
 
 ## Практические работы
 
@@ -80,6 +86,7 @@ mkdocs serve
 ```bash
 python manage.py check
 python manage.py makemigrations --check --dry-run
+python manage.py spectacular --file /tmp/itmo-lab3-openapi.yaml --validate --fail-on-warn
 python manage.py test
 ```
 

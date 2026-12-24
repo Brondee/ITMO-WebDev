@@ -1,5 +1,9 @@
 from django.db.models import Count, F, Prefetch, Q
+from django.db import transaction
+from django.shortcuts import get_object_or_404
 from django.db.models.deletion import ProtectedError
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
@@ -9,9 +13,22 @@ from .models import Ascent, AscentParticipant, Climber, Club, Mountain
 from .permissions import IsAdminOrReadOnly
 from .queries import ascents_in_period, read_period
 from .serializers import (
-    AscentParticipantSerializer, AscentSerializer, ClimberMountainCountSerializer,
+    AscentCompletionSerializer, AscentParticipantSerializer, AscentReportSerializer, AscentSerializer, ClimberMountainCountSerializer,
     ClimberSerializer, ClubSerializer, MountainCountSerializer, MountainSerializer,
+    PeriodSerializer,
 )
+
+
+PERIOD_PARAMETERS = [
+    OpenApiParameter(
+        "date_from", OpenApiTypes.DATE, description="Начало периода включительно. Передавайте обе даты вместе.",
+        examples=[OpenApiExample("Июль 2026", value="2026-07-01")],
+    ),
+    OpenApiParameter(
+        "date_to", OpenApiTypes.DATE, description="Конец периода включительно (Europe/Moscow).",
+        examples=[OpenApiExample("Июль 2026", value="2026-07-31")],
+    ),
+]
 
 
 def delete_without_history_loss(instance):
@@ -21,18 +38,22 @@ def delete_without_history_loss(instance):
         raise ValidationError("Запись используется в хронике восхождений и не может быть удалена.")
 
 
+@extend_schema(tags=["Клубы"])
 class ClubListCreateView(generics.ListCreateAPIView):
     queryset = Club.objects.all()
     serializer_class = ClubSerializer
     permission_classes = [IsAdminOrReadOnly]
 
 
+@extend_schema(tags=["Клубы"])
 class ClubDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Club.objects.all()
     serializer_class = ClubSerializer
     permission_classes = [IsAdminOrReadOnly]
 
 
+@extend_schema(tags=["Альпинисты"])
+@extend_schema_view(get=extend_schema(parameters=PERIOD_PARAMETERS))
 class ClimberListCreateView(generics.ListCreateAPIView):
     serializer_class = ClimberSerializer
     permission_classes = [IsAdminOrReadOnly]
@@ -46,6 +67,7 @@ class ClimberListCreateView(generics.ListCreateAPIView):
         return climbers
 
 
+@extend_schema(tags=["Альпинисты"])
 class ClimberDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Climber.objects.select_related("club")
     serializer_class = ClimberSerializer
@@ -55,12 +77,14 @@ class ClimberDetailView(generics.RetrieveUpdateDestroyAPIView):
         delete_without_history_loss(instance)
 
 
+@extend_schema(tags=["Вершины"])
 class MountainListCreateView(generics.ListCreateAPIView):
     queryset = Mountain.objects.all()
     serializer_class = MountainSerializer
     permission_classes = [IsAdminOrReadOnly]
 
 
+@extend_schema(tags=["Вершины"])
 class MountainDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Mountain.objects.all()
     serializer_class = MountainSerializer
@@ -70,6 +94,8 @@ class MountainDetailView(generics.RetrieveUpdateDestroyAPIView):
         delete_without_history_loss(instance)
 
 
+@extend_schema(tags=["Восхождения"])
+@extend_schema_view(get=extend_schema(parameters=PERIOD_PARAMETERS))
 class AscentListCreateView(generics.ListCreateAPIView):
     serializer_class = AscentSerializer
     permission_classes = [IsAdminOrReadOnly]
@@ -84,6 +110,7 @@ class AscentListCreateView(generics.ListCreateAPIView):
         return ascents
 
 
+@extend_schema(tags=["Восхождения"])
 class AscentDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Ascent.objects.select_related("mountain").prefetch_related(
         "participants__climber", "climbers__club",
@@ -92,6 +119,32 @@ class AscentDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAdminOrReadOnly]
 
 
+class AscentCompletionView(APIView):
+    permission_classes = [IsAdminOrReadOnly]
+
+    @extend_schema(tags=["Восхождения"], summary="Атомарно сохранить итоги группы и каждого участника",
+                   request=AscentCompletionSerializer, responses=AscentSerializer)
+    @transaction.atomic
+    def post(self, request, pk):
+        ascent = get_object_or_404(Ascent.objects.select_for_update(), pk=pk)
+        serializer = AscentCompletionSerializer(data=request.data, context={"ascent": ascent})
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        results = data.pop("participants")
+        for field, value in data.items():
+            setattr(ascent, field, value)
+        ascent.save(update_fields=list(data))
+        for row in results:
+            values = dict(row)
+            participant_id = values.pop("id")
+            ascent.participants.filter(pk=participant_id).update(**values)
+        return Response(AscentSerializer(ascent).data)
+
+
+@extend_schema(tags=["Участники"])
+@extend_schema_view(get=extend_schema(parameters=[OpenApiParameter(
+    "ascent", OpenApiTypes.INT, description="ID восхождения для просмотра состава одной группы.",
+)]))
 class ParticipantListCreateView(generics.ListCreateAPIView):
     serializer_class = AscentParticipantSerializer
     permission_classes = [IsAdminOrReadOnly]
@@ -106,12 +159,14 @@ class ParticipantListCreateView(generics.ListCreateAPIView):
         return participants
 
 
+@extend_schema(tags=["Участники"])
 class ParticipantDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = AscentParticipant.objects.select_related("climber")
     serializer_class = AscentParticipantSerializer
     permission_classes = [IsAdminOrReadOnly]
 
 
+@extend_schema(tags=["Статистика"], summary="Число разных альпинистов на каждой горе")
 class MountainClimberCountView(generics.ListAPIView):
     """Количество разных альпинистов на каждой горе, включая нулевые значения."""
     serializer_class = MountainCountSerializer
@@ -121,11 +176,13 @@ class MountainClimberCountView(generics.ListAPIView):
     )).order_by("name", "id")
 
 
+@extend_schema(tags=["Статистика"], summary="Вершины без состоявшихся восхождений")
 class MountainWithoutAscentsView(generics.ListAPIView):
     serializer_class = MountainSerializer
     queryset = Mountain.objects.exclude(ascents__actual_start_at__isnull=False)
 
 
+@extend_schema(tags=["Статистика"], summary="Число восхождений каждого человека на каждую гору")
 class ClimberMountainCountView(generics.ListAPIView):
     serializer_class = ClimberMountainCountSerializer
     queryset = (
@@ -141,6 +198,10 @@ class ClimberMountainCountView(generics.ListAPIView):
 
 
 class AscentReportView(APIView):
+    @extend_schema(
+        tags=["Отчёт"], summary="Хронологический отчёт по вершинам за период",
+        parameters=[PeriodSerializer], responses=AscentReportSerializer,
+    )
     def get(self, request):
         period = read_period(request, required=True)
         ascents = ascents_in_period(Ascent.objects.all(), period).annotate(

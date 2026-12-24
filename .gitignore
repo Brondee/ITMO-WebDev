@@ -228,3 +228,7 @@ newman/
 *.postman_collection.json
 *.postman_environment.json
 *.postman_globals.json
+
+# Локальный демонстрационный профиль ЛР4
+demo.sqlite3
+demo.sqlite3-*

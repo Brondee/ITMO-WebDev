@@ -13,6 +13,7 @@ urlpatterns = [
     path("mountains/<int:pk>/", views.MountainDetailView.as_view(), name="mountain-detail"),
     path("ascents/", views.AscentListCreateView.as_view(), name="ascent-list"),
     path("ascents/<int:pk>/", views.AscentDetailView.as_view(), name="ascent-detail"),
+    path("ascents/<int:pk>/complete/", views.AscentCompletionView.as_view(), name="ascent-complete"),
     path("participants/", views.ParticipantListCreateView.as_view(), name="participant-list"),
     path("participants/<int:pk>/", views.ParticipantDetailView.as_view(), name="participant-detail"),
     path("statistics/mountain-climbers/", views.MountainClimberCountView.as_view(), name="mountain-climbers"),

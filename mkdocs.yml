@@ -19,3 +19,7 @@ nav:
       - Отчёт: lr3/report.md
       - API: lr3/api.md
       - Практические работы: lr3/practices.md
+  - ЛР4:
+      - Отчёт и запуск: lr4/report.md
+      - Интерфейсы: lr4/interfaces.md
+      - Практики 4.2 и 4.3: lr4/practices.md
