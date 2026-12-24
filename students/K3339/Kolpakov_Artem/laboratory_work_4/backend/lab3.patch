@@ -1,0 +1,801 @@
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/.env.example b/students/K3339/Kolpakov_Artem/laboratory_work_3/.env.example
+index 0d6e5a7..bba8d3b 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/.env.example
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/.env.example
+@@ -6,3 +6,4 @@ DB_USER=postgres
+ DB_PASSWORD=
+ DB_HOST=localhost
+ DB_PORT=5432
++CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/README.md b/students/K3339/Kolpakov_Artem/laboratory_work_3/README.md
+index b1c2d2e..fb1136a 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/README.md
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/README.md
+@@ -2,6 +2,8 @@
+ 
+ Вариант 15 — «Альпинистский клуб». Серверная часть на Django 3.2, Django REST Framework, Djoser и PostgreSQL. В этом же проекте находятся практические работы 3.1 и 3.2.
+ 
++Клиент Vue.js из ЛР4 находится в соседнем каталоге [laboratory_work_4](../laboratory_work_4/README.md). Для него добавлены CORS, `is_staff` в `/auth/users/me/`, поле `participant_ids` при планировании и атомарный `POST /api/ascents/<id>/complete/` для итогов. Основной профиль PostgreSQL сохранён. Локальные профили `config.demo_settings` и `config.test_settings` позволяют демонстрировать и тестировать приложение на отдельной SQLite.
++
+ ## Запуск
+ 
+ Команды выполняются из `students/K3339/Kolpakov_Artem/laboratory_work_3`.
+@@ -30,6 +32,8 @@ python manage.py runserver
+ 
+ Адреса после запуска:
+ 
++- `http://127.0.0.1:8000/api/docs/` — Swagger UI: все ручки и выполнение запросов;
++- `http://127.0.0.1:8000/api/schema/` — схема OpenAPI;
+ - `http://127.0.0.1:8000/admin/` — Django Admin;
+ - `http://127.0.0.1:8000/api/ascents/` — список восхождений и форма DRF;
+ - `http://127.0.0.1:8000/api-auth/login/` — вход в браузерный интерфейс DRF;
+@@ -37,6 +41,8 @@ python manage.py runserver
+ 
+ В интерфейсе DRF можно войти через кнопку **Log in**. При запросах из curl используется заголовок `Authorization: Token <токен>`. Регистрация создаёт обычного пользователя: он читает данные. Сотрудник с `is_staff=True` изменяет данные клуба. Суперпользователь, созданный через `createsuperuser`, уже имеет эти права.
+ 
++В Swagger раскройте раздел `auth`, выберите `POST /auth/token/login/`, нажмите **Try it out**, введите свой логин и пароль и нажмите **Execute**. Скопируйте `auth_token` из ответа, нажмите **Authorize** вверху страницы и введите `Token <скопированный токен>`. После этого можно выполнять запросы остальных разделов. Для записи используйте своего суперпользователя или сотрудника. Для отчёта задайте `date_from=2026-07-01` и `date_to=2026-07-31`. Файлы Swagger установлены локально, доступ к CDN не требуется.
++
+ ## Практические работы
+ 
+ ```bash
+@@ -80,6 +86,7 @@ mkdocs serve
+ ```bash
+ python manage.py check
+ python manage.py makemigrations --check --dry-run
++python manage.py spectacular --file /tmp/itmo-lab3-openapi.yaml --validate --fail-on-warn
+ python manage.py test
+ ```
+ 
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/serializers.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/serializers.py
+index 725dfcf..d17e685 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/serializers.py
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/serializers.py
+@@ -1,3 +1,5 @@
++from drf_spectacular.utils import extend_schema_field
++from django.db import transaction
+ from rest_framework import serializers
+ from rest_framework.validators import UniqueTogetherValidator
+ 
+@@ -39,7 +41,19 @@ class AscentParticipantSerializer(serializers.ModelSerializer):
+         )]
+ 
+ 
++class ParticipantIdsField(serializers.ManyRelatedField):
++    def get_value(self, dictionary):
++        # В HTML/multipart DRF иначе превращает отсутствующее поле в [].
++        if self.field_name not in dictionary:
++            return serializers.empty
++        return super().get_value(dictionary)
++
++
+ class AscentSerializer(serializers.ModelSerializer):
++    participant_ids = ParticipantIdsField(
++        child_relation=serializers.PrimaryKeyRelatedField(queryset=Climber.objects.all()),
++        write_only=True, required=False, allow_empty=False,
++    )
+     mountain_name = serializers.CharField(source="mountain.name", read_only=True)
+     participants = AscentParticipantSerializer(many=True, read_only=True)
+     climbers = ClimberSerializer(many=True, read_only=True)
+@@ -53,11 +67,42 @@ class AscentSerializer(serializers.ModelSerializer):
+             "planned_start_at", "planned_end_at", "actual_start_at", "actual_end_at",
+             "group_success", "group_notes", "participants", "climbers",
+             "planned_duration_hours", "actual_duration_hours",
++            "participant_ids",
+         ]
+ 
+-    def get_planned_duration_hours(self, obj):
++    def validate_participant_ids(self, value):
++        if len({climber.pk for climber in value}) != len(value):
++            raise serializers.ValidationError("Участники группы не должны повторяться.")
++        return value
++
++    @transaction.atomic
++    def create(self, validated_data):
++        members = validated_data.pop("participant_ids", [])
++        ascent = super().create(validated_data)
++        AscentParticipant.objects.bulk_create([
++            AscentParticipant(ascent=ascent, climber=climber) for climber in members
++        ])
++        return ascent
++
++    @transaction.atomic
++    def update(self, instance, validated_data):
++        members = validated_data.pop("participant_ids", None)
++        # Планирование и запись итогов сериализуются на одной строке восхождения.
++        Ascent.objects.select_for_update().get(pk=instance.pk)
++        instance = super().update(instance, validated_data)
++        if members is not None:
++            ids = {climber.pk for climber in members}
++            instance.participants.exclude(climber_id__in=ids).delete()
++            existing = set(instance.participants.values_list("climber_id", flat=True))
++            AscentParticipant.objects.bulk_create([
++                AscentParticipant(ascent=instance, climber_id=pk) for pk in ids - existing
++            ])
++        return instance
++
++    def get_planned_duration_hours(self, obj) -> float:
+         return (obj.planned_end_at - obj.planned_start_at).total_seconds() / 3600
+ 
++    @extend_schema_field(serializers.FloatField(allow_null=True))
+     def get_actual_duration_hours(self, obj):
+         if obj.actual_start_at is None or obj.actual_end_at is None:
+             return None
+@@ -79,6 +124,39 @@ class AscentSerializer(serializers.ModelSerializer):
+         return attrs
+ 
+ 
++class ParticipantResultSerializer(serializers.Serializer):
++    id = serializers.IntegerField(min_value=1)
++    is_successful = serializers.BooleanField()
++    incident_type = serializers.CharField(max_length=100, allow_blank=True, default="")
++    incident_details = serializers.CharField(allow_blank=True, default="")
++
++    def validate(self, attrs):
++        if attrs["incident_type"] and not attrs["incident_details"].strip():
++            raise serializers.ValidationError({"incident_details": "Опишите происшествие."})
++        if attrs["incident_details"] and not attrs["incident_type"].strip():
++            raise serializers.ValidationError({"incident_type": "Укажите вид происшествия."})
++        return attrs
++
++
++class AscentCompletionSerializer(serializers.Serializer):
++    actual_start_at = serializers.DateTimeField()
++    actual_end_at = serializers.DateTimeField()
++    group_success = serializers.BooleanField()
++    group_notes = serializers.CharField(allow_blank=True, default="")
++    participants = ParticipantResultSerializer(many=True, allow_empty=False)
++
++    def validate(self, attrs):
++        if attrs["actual_end_at"] < attrs["actual_start_at"]:
++            raise serializers.ValidationError({"actual_end_at": "Окончание не может быть раньше начала."})
++        ids = [row["id"] for row in attrs["participants"]]
++        expected = set(self.context["ascent"].participants.values_list("id", flat=True))
++        if len(ids) != len(set(ids)) or set(ids) != expected:
++            raise serializers.ValidationError({"participants": "Укажите результаты всех участников этой группы ровно один раз."})
++        if any(row["incident_type"] for row in attrs["participants"]) and not attrs["group_notes"].strip():
++            raise serializers.ValidationError({"group_notes": "Добавьте подробности происшествия в пояснение о группе."})
++        return attrs
++
++
+ class PeriodSerializer(serializers.Serializer):
+     date_from = serializers.DateField()
+     date_to = serializers.DateField()
+@@ -102,3 +180,27 @@ class ClimberMountainCountSerializer(serializers.Serializer):
+     mountain_id = serializers.IntegerField()
+     mountain_name = serializers.CharField()
+     ascents_count = serializers.IntegerField()
++
++
++class AscentReportGroupSerializer(serializers.ModelSerializer):
++    participants_count = serializers.IntegerField(read_only=True)
++
++    class Meta:
++        model = Ascent
++        fields = [
++            "id", "route_description", "planned_start_at", "planned_end_at",
++            "actual_start_at", "actual_end_at", "group_success", "group_notes",
++            "participants_count",
++        ]
++
++
++class MountainReportSerializer(serializers.Serializer):
++    mountain = MountainSerializer()
++    groups = AscentReportGroupSerializer(many=True)
++
++
++class AscentReportSerializer(PeriodSerializer):
++    mountains = MountainReportSerializer(many=True)
++    total_groups = serializers.IntegerField()
++    total_participants = serializers.IntegerField()
++    unique_climbers = serializers.IntegerField()
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/test_lab4.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/test_lab4.py
+new file mode 100644
+index 0000000..e7819d9
+--- /dev/null
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/test_lab4.py
+@@ -0,0 +1,141 @@
++from django.contrib.auth.models import User
++from django.test import SimpleTestCase
++from rest_framework.test import APITestCase
++
++from .models import Ascent, AscentParticipant, Climber, Mountain
++
++
++class CorsTests(SimpleTestCase):
++    def test_preflight_allows_frontend_json_and_token_headers(self):
++        response = self.client.options(
++            "/api/ascents/", HTTP_ORIGIN="http://127.0.0.1:5173",
++            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
++            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="authorization,content-type",
++        )
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response["Access-Control-Allow-Origin"], "http://127.0.0.1:5173")
++        self.assertIn("authorization", response["Access-Control-Allow-Headers"])
++        self.assertIn("POST", response["Access-Control-Allow-Methods"])
++        self.assertNotIn("Access-Control-Allow-Credentials", response)
++
++    def test_unknown_origin_is_not_allowed(self):
++        response = self.client.options(
++            "/auth/token/login/", HTTP_ORIGIN="https://unknown.example",
++            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
++        )
++        self.assertNotIn("Access-Control-Allow-Origin", response)
++
++    def test_cors_is_present_on_unauthorized_response(self):
++        response = self.client.get("/api/ascents/", HTTP_ORIGIN="http://localhost:5173")
++        self.assertEqual(response.status_code, 401)
++        self.assertEqual(response["Access-Control-Allow-Origin"], "http://localhost:5173")
++
++
++class GroupWorkflowTests(APITestCase):
++    def setUp(self):
++        self.staff = User.objects.create_user("staff4", password="Lab4-Staff-9371", is_staff=True)
++        self.client.force_authenticate(self.staff)
++        self.mountain = Mountain.objects.create(name="Казбек", elevation_m=5033, country="Грузия", region="Кавказ")
++        self.members = [Climber.objects.create(full_name=name, address="Москва") for name in ["Анна", "Олег", "Иван"]]
++        self.plan = {
++            "mountain": self.mountain.pk, "route_description": "Через метеостанцию",
++            "planned_start_at": "2026-07-01T06:00:00+03:00",
++            "planned_end_at": "2026-07-03T18:00:00+03:00",
++            "participant_ids": [member.pk for member in self.members[:2]],
++        }
++
++    def create_group(self):
++        response = self.client.post("/api/ascents/", self.plan, format="json")
++        self.assertEqual(response.status_code, 201, response.data)
++        return response.data
++
++    def completion(self, group):
++        return {
++            "actual_start_at": "2026-07-01T07:00:00+03:00",
++            "actual_end_at": "2026-07-03T16:00:00+03:00",
++            "group_success": True, "group_notes": "Без происшествий",
++            "participants": [{"id": member["id"], "is_successful": True} for member in group["participants"]],
++        }
++
++    def test_plan_and_members_are_saved_together_and_retained_results_survive_edit(self):
++        group = self.create_group()
++        self.assertEqual(len(group["participants"]), 2)
++        retained = group["participants"][0]
++        AscentParticipant.objects.filter(pk=retained["id"]).update(is_successful=True)
++        response = self.client.patch(f"/api/ascents/{group['id']}/", {
++            "participant_ids": [retained["climber"], self.members[2].pk],
++        }, format="json")
++        self.assertEqual(response.status_code, 200, response.data)
++        participants = {row["climber"]: row for row in response.data["participants"]}
++        self.assertTrue(participants[retained["climber"]]["is_successful"])
++        self.assertIsNone(participants[self.members[2].pk]["is_successful"])
++
++    def test_invalid_or_duplicate_members_do_not_create_group(self):
++        for ids in [[], [self.members[0].pk, self.members[0].pk], [self.members[0].pk, 99999]]:
++            response = self.client.post("/api/ascents/", {**self.plan, "participant_ids": ids}, format="json")
++            self.assertEqual(response.status_code, 400)
++        self.assertEqual(Ascent.objects.count(), 0)
++        self.assertEqual(AscentParticipant.objects.count(), 0)
++
++    def test_completion_updates_group_and_every_participant(self):
++        group = self.create_group()
++        response = self.client.post(f"/api/ascents/{group['id']}/complete/", self.completion(group), format="json")
++        self.assertEqual(response.status_code, 200, response.data)
++        self.assertTrue(response.data["group_success"])
++        self.assertEqual(response.data["actual_duration_hours"], 57)
++        self.assertTrue(all(person["is_successful"] for person in response.data["participants"]))
++
++    def test_incomplete_or_foreign_or_duplicate_results_do_not_save_anything(self):
++        group = self.create_group()
++        other = self.create_group()
++        completion = self.completion(group)
++        variants = [completion["participants"][:1], self.completion(other)["participants"], [completion["participants"][0]] * 2]
++        for results in variants:
++            response = self.client.post(f"/api/ascents/{group['id']}/complete/", {**completion, "participants": results}, format="json")
++            self.assertEqual(response.status_code, 400)
++        ascent = Ascent.objects.get(pk=group["id"])
++        self.assertIsNone(ascent.actual_end_at)
++        self.assertFalse(ascent.participants.exclude(is_successful=None).exists())
++
++    def test_incident_requires_personal_details_and_group_explanation(self):
++        group = self.create_group()
++        data = self.completion(group)
++        data["participants"][0]["incident_type"] = "травма"
++        url = f"/api/ascents/{group['id']}/complete/"
++        self.assertEqual(self.client.post(url, data, format="json").status_code, 400)
++        data["participants"][0]["incident_details"] = "Растяжение голеностопа"
++        data["group_notes"] = ""
++        self.assertEqual(self.client.post(url, data, format="json").status_code, 400)
++        data["group_notes"] = "Группа вернулась раньше срока. Оказана первая помощь."
++        data["group_success"] = False
++        data["participants"][0]["is_successful"] = False
++        self.assertEqual(self.client.post(url, data, format="json").status_code, 200)
++
++    def test_reader_cannot_plan_or_complete(self):
++        group = self.create_group()
++        reader = User.objects.create_user("reader4", password="Lab4-Reader-9371")
++        self.client.force_authenticate(reader)
++        self.assertEqual(self.client.post("/api/ascents/", self.plan, format="json").status_code, 403)
++        self.assertEqual(self.client.post(f"/api/ascents/{group['id']}/complete/", self.completion(group), format="json").status_code, 403)
++
++
++class ProfileTests(APITestCase):
++    def setUp(self):
++        self.user = User.objects.create_user("profile4", password="Lab4-Profile-9371")
++        login = self.client.post("/auth/token/login/", {"username": "profile4", "password": "Lab4-Profile-9371"})
++        self.client.credentials(HTTP_AUTHORIZATION="Token " + login.data["auth_token"])
++
++    def test_current_user_exposes_role_and_cannot_elevate_it(self):
++        self.assertFalse(self.client.get("/auth/users/me/").data["is_staff"])
++        response = self.client.patch("/auth/users/me/", {"email": "new@example.com", "is_staff": True}, format="json")
++        self.assertEqual(response.status_code, 200)
++        self.user.refresh_from_db()
++        self.assertEqual(self.user.email, "new@example.com")
++        self.assertFalse(self.user.is_staff)
++
++    def test_password_change_checks_retype_and_invalidates_old_token(self):
++        data = {"current_password": "Lab4-Profile-9371", "new_password": "New-Lab4-Pass-7263", "re_new_password": "other"}
++        self.assertEqual(self.client.post("/auth/users/set_password/", data).status_code, 400)
++        data["re_new_password"] = data["new_password"]
++        self.assertEqual(self.client.post("/auth/users/set_password/", data).status_code, 204)
++        self.assertEqual(self.client.get("/auth/users/me/").status_code, 401)
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/urls.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/urls.py
+index d558979..a0f91c5 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/urls.py
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/urls.py
+@@ -13,6 +13,7 @@ urlpatterns = [
+     path("mountains/<int:pk>/", views.MountainDetailView.as_view(), name="mountain-detail"),
+     path("ascents/", views.AscentListCreateView.as_view(), name="ascent-list"),
+     path("ascents/<int:pk>/", views.AscentDetailView.as_view(), name="ascent-detail"),
++    path("ascents/<int:pk>/complete/", views.AscentCompletionView.as_view(), name="ascent-complete"),
+     path("participants/", views.ParticipantListCreateView.as_view(), name="participant-list"),
+     path("participants/<int:pk>/", views.ParticipantDetailView.as_view(), name="participant-detail"),
+     path("statistics/mountain-climbers/", views.MountainClimberCountView.as_view(), name="mountain-climbers"),
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/views.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/views.py
+index d6faa3e..c18e6d7 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/views.py
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/climbing/views.py
+@@ -1,5 +1,9 @@
+ from django.db.models import Count, F, Prefetch, Q
++from django.db import transaction
++from django.shortcuts import get_object_or_404
+ from django.db.models.deletion import ProtectedError
++from drf_spectacular.types import OpenApiTypes
++from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema, extend_schema_view
+ from rest_framework import generics
+ from rest_framework.exceptions import ValidationError
+ from rest_framework.response import Response
+@@ -9,11 +13,24 @@ from .models import Ascent, AscentParticipant, Climber, Club, Mountain
+ from .permissions import IsAdminOrReadOnly
+ from .queries import ascents_in_period, read_period
+ from .serializers import (
+-    AscentParticipantSerializer, AscentSerializer, ClimberMountainCountSerializer,
++    AscentCompletionSerializer, AscentParticipantSerializer, AscentReportSerializer, AscentSerializer, ClimberMountainCountSerializer,
+     ClimberSerializer, ClubSerializer, MountainCountSerializer, MountainSerializer,
++    PeriodSerializer,
+ )
+ 
+ 
++PERIOD_PARAMETERS = [
++    OpenApiParameter(
++        "date_from", OpenApiTypes.DATE, description="Начало периода включительно. Передавайте обе даты вместе.",
++        examples=[OpenApiExample("Июль 2026", value="2026-07-01")],
++    ),
++    OpenApiParameter(
++        "date_to", OpenApiTypes.DATE, description="Конец периода включительно (Europe/Moscow).",
++        examples=[OpenApiExample("Июль 2026", value="2026-07-31")],
++    ),
++]
++
++
+ def delete_without_history_loss(instance):
+     try:
+         instance.delete()
+@@ -21,18 +38,22 @@ def delete_without_history_loss(instance):
+         raise ValidationError("Запись используется в хронике восхождений и не может быть удалена.")
+ 
+ 
++@extend_schema(tags=["Клубы"])
+ class ClubListCreateView(generics.ListCreateAPIView):
+     queryset = Club.objects.all()
+     serializer_class = ClubSerializer
+     permission_classes = [IsAdminOrReadOnly]
+ 
+ 
++@extend_schema(tags=["Клубы"])
+ class ClubDetailView(generics.RetrieveUpdateDestroyAPIView):
+     queryset = Club.objects.all()
+     serializer_class = ClubSerializer
+     permission_classes = [IsAdminOrReadOnly]
+ 
+ 
++@extend_schema(tags=["Альпинисты"])
++@extend_schema_view(get=extend_schema(parameters=PERIOD_PARAMETERS))
+ class ClimberListCreateView(generics.ListCreateAPIView):
+     serializer_class = ClimberSerializer
+     permission_classes = [IsAdminOrReadOnly]
+@@ -46,6 +67,7 @@ class ClimberListCreateView(generics.ListCreateAPIView):
+         return climbers
+ 
+ 
++@extend_schema(tags=["Альпинисты"])
+ class ClimberDetailView(generics.RetrieveUpdateDestroyAPIView):
+     queryset = Climber.objects.select_related("club")
+     serializer_class = ClimberSerializer
+@@ -55,12 +77,14 @@ class ClimberDetailView(generics.RetrieveUpdateDestroyAPIView):
+         delete_without_history_loss(instance)
+ 
+ 
++@extend_schema(tags=["Вершины"])
+ class MountainListCreateView(generics.ListCreateAPIView):
+     queryset = Mountain.objects.all()
+     serializer_class = MountainSerializer
+     permission_classes = [IsAdminOrReadOnly]
+ 
+ 
++@extend_schema(tags=["Вершины"])
+ class MountainDetailView(generics.RetrieveUpdateDestroyAPIView):
+     queryset = Mountain.objects.all()
+     serializer_class = MountainSerializer
+@@ -70,6 +94,8 @@ class MountainDetailView(generics.RetrieveUpdateDestroyAPIView):
+         delete_without_history_loss(instance)
+ 
+ 
++@extend_schema(tags=["Восхождения"])
++@extend_schema_view(get=extend_schema(parameters=PERIOD_PARAMETERS))
+ class AscentListCreateView(generics.ListCreateAPIView):
+     serializer_class = AscentSerializer
+     permission_classes = [IsAdminOrReadOnly]
+@@ -84,6 +110,7 @@ class AscentListCreateView(generics.ListCreateAPIView):
+         return ascents
+ 
+ 
++@extend_schema(tags=["Восхождения"])
+ class AscentDetailView(generics.RetrieveUpdateDestroyAPIView):
+     queryset = Ascent.objects.select_related("mountain").prefetch_related(
+         "participants__climber", "climbers__club",
+@@ -92,6 +119,32 @@ class AscentDetailView(generics.RetrieveUpdateDestroyAPIView):
+     permission_classes = [IsAdminOrReadOnly]
+ 
+ 
++class AscentCompletionView(APIView):
++    permission_classes = [IsAdminOrReadOnly]
++
++    @extend_schema(tags=["Восхождения"], summary="Атомарно сохранить итоги группы и каждого участника",
++                   request=AscentCompletionSerializer, responses=AscentSerializer)
++    @transaction.atomic
++    def post(self, request, pk):
++        ascent = get_object_or_404(Ascent.objects.select_for_update(), pk=pk)
++        serializer = AscentCompletionSerializer(data=request.data, context={"ascent": ascent})
++        serializer.is_valid(raise_exception=True)
++        data = dict(serializer.validated_data)
++        results = data.pop("participants")
++        for field, value in data.items():
++            setattr(ascent, field, value)
++        ascent.save(update_fields=list(data))
++        for row in results:
++            values = dict(row)
++            participant_id = values.pop("id")
++            ascent.participants.filter(pk=participant_id).update(**values)
++        return Response(AscentSerializer(ascent).data)
++
++
++@extend_schema(tags=["Участники"])
++@extend_schema_view(get=extend_schema(parameters=[OpenApiParameter(
++    "ascent", OpenApiTypes.INT, description="ID восхождения для просмотра состава одной группы.",
++)]))
+ class ParticipantListCreateView(generics.ListCreateAPIView):
+     serializer_class = AscentParticipantSerializer
+     permission_classes = [IsAdminOrReadOnly]
+@@ -106,12 +159,14 @@ class ParticipantListCreateView(generics.ListCreateAPIView):
+         return participants
+ 
+ 
++@extend_schema(tags=["Участники"])
+ class ParticipantDetailView(generics.RetrieveUpdateDestroyAPIView):
+     queryset = AscentParticipant.objects.select_related("climber")
+     serializer_class = AscentParticipantSerializer
+     permission_classes = [IsAdminOrReadOnly]
+ 
+ 
++@extend_schema(tags=["Статистика"], summary="Число разных альпинистов на каждой горе")
+ class MountainClimberCountView(generics.ListAPIView):
+     """Количество разных альпинистов на каждой горе, включая нулевые значения."""
+     serializer_class = MountainCountSerializer
+@@ -121,11 +176,13 @@ class MountainClimberCountView(generics.ListAPIView):
+     )).order_by("name", "id")
+ 
+ 
++@extend_schema(tags=["Статистика"], summary="Вершины без состоявшихся восхождений")
+ class MountainWithoutAscentsView(generics.ListAPIView):
+     serializer_class = MountainSerializer
+     queryset = Mountain.objects.exclude(ascents__actual_start_at__isnull=False)
+ 
+ 
++@extend_schema(tags=["Статистика"], summary="Число восхождений каждого человека на каждую гору")
+ class ClimberMountainCountView(generics.ListAPIView):
+     serializer_class = ClimberMountainCountSerializer
+     queryset = (
+@@ -141,6 +198,10 @@ class ClimberMountainCountView(generics.ListAPIView):
+ 
+ 
+ class AscentReportView(APIView):
++    @extend_schema(
++        tags=["Отчёт"], summary="Хронологический отчёт по вершинам за период",
++        parameters=[PeriodSerializer], responses=AscentReportSerializer,
++    )
+     def get(self, request):
+         period = read_period(request, required=True)
+         ascents = ascents_in_period(Ascent.objects.all(), period).annotate(
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/demo_settings.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/demo_settings.py
+new file mode 100644
+index 0000000..4734c82
+--- /dev/null
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/demo_settings.py
+@@ -0,0 +1,9 @@
++"""Необязательный локальный профиль для демонстрации, основная БД — PostgreSQL."""
++import os
++
++from .settings import *  # noqa: F403
++
++DATABASES = {"default": {
++    "ENGINE": "django.db.backends.sqlite3",
++    "NAME": os.getenv("DEMO_DB_PATH", str(BASE_DIR / "demo.sqlite3")),  # noqa: F405
++}}
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/serializers.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/serializers.py
+new file mode 100644
+index 0000000..741b2e6
+--- /dev/null
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/serializers.py
+@@ -0,0 +1,9 @@
++from djoser.serializers import UserSerializer
++from django.contrib.auth import get_user_model
++
++
++class CurrentUserSerializer(UserSerializer):
++    class Meta(UserSerializer.Meta):
++        model = get_user_model()
++        fields = ["id", "username", "email", "is_staff"]
++        read_only_fields = ["id", "username", "is_staff"]
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/settings.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/settings.py
+index 9fb4cc4..fa87151 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/settings.py
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/settings.py
+@@ -20,6 +20,9 @@ INSTALLED_APPS = [
+     "django.contrib.staticfiles",
+     "rest_framework",
+     "rest_framework.authtoken",
++    "corsheaders",
++    "drf_spectacular",
++    "drf_spectacular_sidecar",
+     "djoser",
+     "climbing",
+     "practical_work_3_1",
+@@ -27,6 +30,7 @@ INSTALLED_APPS = [
+ ]
+ 
+ MIDDLEWARE = [
++    "corsheaders.middleware.CorsMiddleware",
+     "django.middleware.security.SecurityMiddleware",
+     "django.contrib.sessions.middleware.SessionMiddleware",
+     "django.middleware.common.CommonMiddleware",
+@@ -67,6 +71,7 @@ AUTH_PASSWORD_VALIDATORS = [
+ ]
+ 
+ REST_FRAMEWORK = {
++    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+     "DEFAULT_AUTHENTICATION_CLASSES": [
+         "rest_framework.authentication.TokenAuthentication",
+         "rest_framework.authentication.SessionAuthentication",
+@@ -75,7 +80,35 @@ REST_FRAMEWORK = {
+     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+     "PAGE_SIZE": 20,
+ }
+-DJOSER = {"USER_CREATE_PASSWORD_RETYPE": True}
++SPECTACULAR_SETTINGS = {
++    "TITLE": "Альпинистский клуб — ЛР3",
++    "DESCRIPTION": (
++        "Для выполнения запросов получите auth_token через POST /auth/token/login/. "
++        "Затем нажмите Authorize и введите Token <полученный токен>. "
++        "Читать данные может авторизованный пользователь, изменять — сотрудник с is_staff=True. "
++        "Запросы выполняются кнопками Try it out и Execute."
++    ),
++    "VERSION": "1.0.0",
++    "SERVE_INCLUDE_SCHEMA": False,
++    "COMPONENT_SPLIT_REQUEST": True,
++    # Файлы интерфейса установлены локально: для показа не нужен доступ к CDN.
++    "SWAGGER_UI_DIST": "SIDECAR",
++    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
++    "SWAGGER_UI_SETTINGS": {"docExpansion": "none", "persistAuthorization": True},
++}
++DJOSER = {
++    "USER_CREATE_PASSWORD_RETYPE": True,
++    "SET_PASSWORD_RETYPE": True,
++    "LOGOUT_ON_PASSWORD_CHANGE": True,
++    "SERIALIZERS": {"current_user": "config.serializers.CurrentUserSerializer"},
++}
++
++# Vite dev и preview. Для другого адреса задайте список через .env.
++CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv(
++    "CORS_ALLOWED_ORIGINS",
++    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
++).split(",") if origin.strip()]
++CORS_URLS_REGEX = r"^/(api|auth|practice)/.*$"
+ 
+ LANGUAGE_CODE = "ru-ru"
+ TIME_ZONE = "Europe/Moscow"
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/test_settings.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/test_settings.py
+new file mode 100644
+index 0000000..98399bd
+--- /dev/null
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/test_settings.py
+@@ -0,0 +1,5 @@
++"""Изолированная SQLite для тестов без локального сервера PostgreSQL."""
++from .settings import *  # noqa: F403
++
++DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
++PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/tests.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/tests.py
+new file mode 100644
+index 0000000..a34bc96
+--- /dev/null
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/tests.py
+@@ -0,0 +1,37 @@
++from django.contrib.staticfiles import finders
++from django.test import SimpleTestCase
++
++
++class SwaggerTests(SimpleTestCase):
++    def test_swagger_page_is_public_and_uses_local_assets(self):
++        response = self.client.get("/api/docs/")
++        self.assertContains(response, "SwaggerUIBundle")
++        for filename in ["swagger-ui-bundle.js", "swagger-ui.css"]:
++            path = "drf_spectacular_sidecar/swagger-ui-dist/" + filename
++            self.assertContains(response, "/static/" + path)
++            self.assertIsNotNone(finders.find(path))
++
++    def test_schema_includes_business_endpoints_filters_report_and_token_auth(self):
++        response = self.client.get("/api/schema/?format=json")
++        self.assertEqual(response.status_code, 200)
++        schema = response.json()
++        for resource in ["clubs", "climbers", "mountains", "ascents", "participants"]:
++            self.assertIn("post", schema["paths"][f"/api/{resource}/"])
++            self.assertIn("patch", schema["paths"][f"/api/{resource}/{{id}}/"])
++        for name in ["mountain-climbers", "mountains-without-ascents", "climber-ascents"]:
++            self.assertIn("get", schema["paths"][f"/api/statistics/{name}/"])
++        report = schema["paths"]["/api/reports/ascents/"]["get"]
++        self.assertEqual({p["name"] for p in report["parameters"] if p.get("required")}, {
++            "date_from", "date_to",
++        })
++        self.assertIn("AscentReport", schema["components"]["schemas"])
++        ascent = schema["components"]["schemas"]["Ascent"]["properties"]
++        self.assertTrue(ascent["participants"]["readOnly"])
++        self.assertTrue(ascent["climbers"]["readOnly"])
++        self.assertNotIn("climbers", schema["components"]["schemas"]["AscentRequest"]["properties"])
++        auth = schema["components"]["securitySchemes"]["tokenAuth"]
++        self.assertEqual((auth["in"], auth["name"]), ("header", "Authorization"))
++        self.assertIn("post", schema["paths"]["/auth/token/login/"])
++        logout = schema["paths"]["/auth/token/logout/"]["post"]
++        self.assertIn("204", logout["responses"])
++        self.assertNotIn("requestBody", logout)
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/urls.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/urls.py
+index e165560..7b8e170 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/urls.py
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/urls.py
+@@ -1,14 +1,24 @@
+ from django.contrib import admin
+ from django.urls import include, path
+ from django.views.generic import RedirectView
++from djoser.views import TokenCreateView
++from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
++from rest_framework.permissions import AllowAny
++
++from .views import TokenLogoutView
+ 
+ 
+ urlpatterns = [
+     path("", RedirectView.as_view(url="/api/ascents/", permanent=False)),
+     path("admin/", admin.site.urls),
+     path("auth/", include("djoser.urls")),
+-    path("auth/", include("djoser.urls.authtoken")),
++    path("auth/token/login/", TokenCreateView.as_view(), name="token-login"),
++    path("auth/token/logout/", TokenLogoutView.as_view(), name="token-logout"),
+     path("api-auth/", include("rest_framework.urls")),
++    path("api/schema/", SpectacularAPIView.as_view(permission_classes=[AllowAny]), name="schema"),
++    path("api/docs/", SpectacularSwaggerView.as_view(
++        url_name="schema", permission_classes=[AllowAny],
++    ), name="swagger-ui"),
+     path("api/", include("climbing.urls")),
+     path("practice/warriors/", include("practical_work_3_2.urls")),
+ ]
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/config/views.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/views.py
+new file mode 100644
+index 0000000..cbf01c3
+--- /dev/null
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/config/views.py
+@@ -0,0 +1,9 @@
++from djoser.views import TokenDestroyView
++from drf_spectacular.utils import extend_schema, extend_schema_view
++
++
++@extend_schema_view(post=extend_schema(
++    tags=["auth"], summary="Выйти и удалить токен", request=None, responses={204: None},
++))
++class TokenLogoutView(TokenDestroyView):
++    """Стандартный выход Djoser с описанием пустого ответа для Swagger."""
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/practical_work_3_2/views.py b/students/K3339/Kolpakov_Artem/laboratory_work_3/practical_work_3_2/views.py
+index 9b2cd0a..898f57a 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/practical_work_3_2/views.py
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/practical_work_3_2/views.py
+@@ -1,3 +1,4 @@
++from drf_spectacular.utils import extend_schema
+ from rest_framework import generics, status
+ from rest_framework.response import Response
+ from rest_framework.views import APIView
+@@ -10,13 +11,16 @@ from .serializers import (
+ )
+ 
+ 
++@extend_schema(tags=["Практика 3.2"])
+ class SkillAPIView(APIView):
+     """Задание: просмотр и добавление скилов через APIView."""
+ 
++    @extend_schema(responses=SkillSerializer(many=True))
+     def get(self, request):
+         skills = Skill.objects.order_by("id")
+         return Response(SkillSerializer(skills, many=True).data)
+ 
++    @extend_schema(request=SkillSerializer, responses={201: SkillSerializer})
+     def post(self, request):
+         serializer = SkillSerializer(data=request.data)
+         serializer.is_valid(raise_exception=True)
+@@ -24,31 +28,37 @@ class SkillAPIView(APIView):
+         return Response(serializer.data, status=status.HTTP_201_CREATED)
+ 
+ 
++@extend_schema(tags=["Практика 3.2"])
+ class ProfessionListCreateView(generics.ListCreateAPIView):
+     queryset = Profession.objects.order_by("id")
+     serializer_class = ProfessionSerializer
+ 
+ 
++@extend_schema(tags=["Практика 3.2"])
+ class WarriorListCreateView(generics.ListCreateAPIView):
+     queryset = Warrior.objects.all()
+     serializer_class = WarriorSerializer
+ 
+ 
++@extend_schema(tags=["Практика 3.2"])
+ class WarriorProfessionListView(generics.ListAPIView):
+     queryset = Warrior.objects.select_related("profession")
+     serializer_class = WarriorProfessionSerializer
+ 
+ 
++@extend_schema(tags=["Практика 3.2"])
+ class WarriorSkillListView(generics.ListAPIView):
+     queryset = Warrior.objects.prefetch_related("warrior_skills__skill")
+     serializer_class = WarriorSkillSerializer
+ 
+ 
++@extend_schema(tags=["Практика 3.2"])
+ class WarriorDetailView(generics.RetrieveUpdateDestroyAPIView):
+     queryset = Warrior.objects.select_related("profession").prefetch_related("warrior_skills__skill")
+     serializer_class = WarriorDetailSerializer
+ 
+ 
++@extend_schema(tags=["Практика 3.2"])
+ class WarriorSkillCreateView(generics.ListCreateAPIView):
+     queryset = SkillOfWarrior.objects.select_related("skill").order_by("id")
+     serializer_class = SkillOfWarriorSerializer
+diff --git a/students/K3339/Kolpakov_Artem/laboratory_work_3/requirements.txt b/students/K3339/Kolpakov_Artem/laboratory_work_3/requirements.txt
+index 0cc1d87..ef3dbe0 100644
+--- a/students/K3339/Kolpakov_Artem/laboratory_work_3/requirements.txt
++++ b/students/K3339/Kolpakov_Artem/laboratory_work_3/requirements.txt
+@@ -1,8 +1,11 @@
+ Django==3.2.25
+ djangorestframework==3.14.0
++drf-spectacular==0.27.2
++drf-spectacular-sidecar==2024.4.1
+ djoser==2.1.0
+ psycopg2-binary==2.9.10
+ python-dotenv==1.0.1
++django-cors-headers==3.14.0
+ mkdocs==1.6.1
+ mkdocs-material==9.6.23
+ # Совместимые с Django 3.2 зависимости Djoser.

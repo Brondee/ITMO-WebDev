@@ -1,0 +1,17 @@
+site_name: ЛР4. Альпинистский клуб — Колпаков Артем, К3339
+docs_dir: ../../../../docs/lr4
+site_dir: ../../../../site-lab4
+
+theme:
+  name: material
+  language: ru
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+
+nav:
+  - Отчёт и запуск: report.md
+  - Интерфейсы: interfaces.md
+  - Практики 4.2 и 4.3: practices.md
