@@ -465,6 +465,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#swagger-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      Swagger UI
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       Авторизация и права
@@ -659,6 +668,120 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ЛР4
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            ЛР4
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lr4/report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Отчёт и запуск
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lr4/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Интерфейсы
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lr4/practices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Практики 4.2 и 4.3
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -684,6 +807,15 @@
       Содержание
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#swagger-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      Swagger UI
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
@@ -859,6 +991,10 @@
 
 <h1 id="api">API альпинистского клуба</h1>
 <p>Базовый адрес при локальном запуске — <code>http://127.0.0.1:8000</code>. Тело запроса передаётся в JSON с заголовком <code>Content-Type: application/json</code>. В конце пути нужен <code>/</code>.</p>
+<h2 id="swagger-ui">Swagger UI</h2>
+<p>Интерактивная документация находится на <code>/api/docs/</code>, схема OpenAPI — на <code>/api/schema/</code>. Страница Swagger доступна без входа; права доступа к самим ручкам сохраняются. Ручки сгруппированы по клубам, альпинистам, вершинам, восхождениям, участникам, статистике, отчёту, авторизации и практике 3.2.</p>
+<p>Для выполнения запросов раскройте <code>auth</code> → <code>POST /auth/token/login/</code>, нажмите <strong>Try it out</strong>, введите логин и пароль и нажмите <strong>Execute</strong>. Затем скопируйте <code>auth_token</code> из ответа, нажмите <strong>Authorize</strong> вверху страницы и введите <code>Token &lt;полученный токен&gt;</code>. Для изменения данных используйте аккаунт сотрудника или суперпользователя.</p>
+<p>В разделе отчёта передайте обязательные <code>date_from</code> и <code>date_to</code>, например <code>2026-07-01</code> и <code>2026-07-31</code>. Эти же параметры в списках альпинистов и восхождений необязательны, но передаются парой. Интерфейс Swagger использует локальные статические файлы и не зависит от CDN.</p>
 <h2 id="_1">Авторизация и права</h2>
 <table>
 <thead>
